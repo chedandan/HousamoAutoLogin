@@ -1,4 +1,4 @@
-import os, re, json, random, requests
+import os, random, requests
 
 with open("UA.txt", "r") as f:
     lines = f.readlines()
@@ -48,16 +48,11 @@ def login_by_authkey(auth_key):
     res2 = requests.get(url2, headers = HEADER_GET)
     res3 = requests.get(url3, headers = HEADER_GET)
 
-    print(res1.text, '\n')
-    print(res2.text, '\n')
-    print(res3.text, '\n')
+    print("login:", res1.status_code)
+    print("user status:", res2.status_code)
+    print("mypage status:", res3.status_code)
 
 if __name__ == '__main__':
-    auth_keys = json.loads(os.environ['auth_keys'])
-    #os.system("echo %s | openssl enc -e -aes-256-cbc -a -pbkdf2 -iter 5 -k 'abc'" %(auth_keys['AUTH_KEY_PIPI2']))    #auth_key丢了可以加密输出来找回
-    pattern = re.compile(r'AUTH_KEY_.*')                #匹配secrets中的auth_key
-    for item in auth_keys.keys():
-        if pattern.match(item):
-            auth_key = auth_keys[item]
-            login_by_authkey(auth_key) 
-
+    for name, auth_key in os.environ.items():
+        if name.startswith('AUTH_KEY_') and auth_key:
+            login_by_authkey(auth_key)
